@@ -9,10 +9,17 @@ services:
       APP_ENV: ${APP_ENV:-production}
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-10080}
+      FORWARDED_ALLOW_IPS: "172.18.0.0/16"
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
     depends_on:
       db:
         condition: service_healthy
+    labels:
+      caddy: todo.flowofai.ru
+      caddy.reverse_proxy: "{{upstreams 8000}}"
+    networks:
+      - default
+      - caddy_net
 
   db:
     image: postgres:16-alpine
@@ -32,3 +39,7 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  caddy_net:
+    external: true
