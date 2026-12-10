@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     secret_key: str = "local-development-secret-key-do-not-use-in-production"
     access_token_expire_minutes: int = 60 * 24 * 7
     database_url: str = "sqlite:///./task_tracker.db"
+    app_timezone: str = "Europe/Moscow"
     demo_usernames: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
