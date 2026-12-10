@@ -1,7 +1,8 @@
 import asyncio
 import logging
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import datetime
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -11,10 +12,17 @@ from fastapi.templating import Jinja2Templates
 
 from app.core.config import settings
 from app.core.db import engine
+from app.core.timeutils import to_local
 from app.models import Base
 from app.routers import auth, dashboard, pomodoro, tasks
 
 logger = logging.getLogger(__name__)
+
+
+def _local_datetime(value: datetime | None, fmt: str = "%d.%m.%Y %H:%M") -> str:
+    if not value:
+        return ""
+    return to_local(value).strftime(fmt)
 
 
 @asynccontextmanager
@@ -44,6 +52,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, lifespan=lifespan)
     templates = Jinja2Templates(directory="app/templates")
+    templates.env.filters["local_datetime"] = _local_datetime
     app.state.templates = templates
 
     app.mount("/static", StaticFiles(directory="app/static"), name="static")

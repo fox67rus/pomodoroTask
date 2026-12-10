@@ -41,7 +41,7 @@ def dashboard(
     if isinstance(current_user, RedirectResponse):
         return current_user
 
-    tasks = list_tasks(db, current_user.id)
+    tasks, _total = list_tasks(db, current_user.id)
     stats = dashboard_stats(db, current_user.id)
     pomodoro_today = count_today_completed(db, current_user.id)
     recent_sessions = list_recent_sessions(db, current_user.id, limit=5)

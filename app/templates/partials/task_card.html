@@ -19,7 +19,7 @@
         {% endfor %}
     </div>
     <div class="flex items-center justify-between text-xs text-slate-500">
-        <span>{% if task.deadline %}до {{ task.deadline.strftime("%d.%m.%Y %H:%M") }}{% else %}без дедлайна{% endif %}</span>
+        <span>{% if task.deadline %}до {{ task.deadline|local_datetime("%d.%m.%Y %H:%M") }}{% else %}без дедлайна{% endif %}</span>
         <a class="text-cyan-300 hover:text-cyan-200" href="/tasks/{{ task.id }}/edit">Редактировать</a>
     </div>
 </article>

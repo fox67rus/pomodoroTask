@@ -40,7 +40,7 @@ def pomodoro_page(
         {
             "request": request,
             "user": current_user,
-            "tasks": list_tasks(db, current_user.id),
+            "tasks": list_tasks(db, current_user.id)[0],
             "recent_sessions": list_recent_sessions(db, current_user.id),
             "session_types": PomodoroType,
         },

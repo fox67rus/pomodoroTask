@@ -33,7 +33,7 @@
         <div class="grid gap-4 md:grid-cols-2">
             <label class="block">
                 <span class="form-label">Дедлайн</span>
-                <input class="form-input" name="deadline" type="datetime-local" value="{{ task.deadline.strftime('%Y-%m-%dT%H:%M') if task and task.deadline else '' }}">
+                <input class="form-input" name="deadline" type="datetime-local" value="{{ task.deadline|local_datetime('%Y-%m-%dT%H:%M') if task and task.deadline else '' }}">
             </label>
             <label class="block">
                 <span class="form-label">Теги через запятую</span>

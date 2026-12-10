@@ -1,15 +1,24 @@
+from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Response, status
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.deps import ApiPrincipal, get_current_user, get_current_user_optional, require_scope
-from app.crud.tasks import create_task, delete_task, get_task, list_tasks, update_task, update_task_status
+from app.crud.tasks import (
+    create_task,
+    delete_task,
+    get_task,
+    list_tags,
+    list_tasks,
+    update_task,
+    update_task_status,
+)
 from app.models.task import TaskPriority, TaskStatus
 from app.models.user import User
-from app.schemas.tasks import TaskCreate, TaskRead, TaskUpdate
+from app.schemas.tasks import TagCount, TaskCreate, TaskMove, TaskRead, TaskUpdate
 from app.utils.forms import parse_datetime, parse_tags
 
 router = APIRouter(tags=["tasks"])
@@ -158,10 +167,36 @@ def move_task(
 
 @router.get("/api/tasks", response_model=list[TaskRead])
 def api_list_tasks(
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
     principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:read"))],
+    status_filter: Annotated[list[TaskStatus] | None, Query(alias="status")] = None,
+    tag: str | None = None,
+    priority: TaskPriority | None = None,
+    deadline_before: datetime | None = None,
+    deadline_after: datetime | None = None,
+    overdue: bool | None = None,
+    has_deadline: bool | None = None,
+    q: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    return list_tasks(db, principal.user.id)
+    tasks, total = list_tasks(
+        db,
+        principal.user.id,
+        statuses=status_filter,
+        tag=tag,
+        priority=priority,
+        deadline_before=deadline_before,
+        deadline_after=deadline_after,
+        overdue=overdue,
+        has_deadline=has_deadline,
+        q=q,
+        limit=limit,
+        offset=offset,
+    )
+    response.headers["X-Total-Count"] = str(total)
+    return tasks
 
 
 @router.post("/api/tasks", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
@@ -203,9 +238,33 @@ def api_delete_task(
     db: Annotated[Session, Depends(get_db)],
     principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:write"))],
     task_id: int,
+    confirm: bool = False,
 ):
     task = get_task(db, principal.user.id, task_id)
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+    if not confirm:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="confirm=true is required")
     delete_task(db, task)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/api/tasks/{task_id}/move", response_model=TaskRead)
+def api_move_task(
+    task_in: TaskMove,
+    db: Annotated[Session, Depends(get_db)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:write"))],
+    task_id: int,
+):
+    task = get_task(db, principal.user.id, task_id)
+    if not task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
+    return update_task_status(db, task, task_in.status, task_in.position)
+
+
+@router.get("/api/tags", response_model=list[TagCount])
+def api_list_tags(
+    db: Annotated[Session, Depends(get_db)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:read"))],
+):
+    return list_tags(db, principal.user.id)
