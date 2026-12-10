@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.deps import get_current_user, get_current_user_optional
+from app.core.deps import ApiPrincipal, get_current_user, get_current_user_optional, require_scope
 from app.crud.pomodoro import create_session, list_recent_sessions
 from app.crud.tasks import get_task, list_tasks
 from app.models.pomodoro import PomodoroType
@@ -95,6 +95,6 @@ def complete_session_from_form(
 @router.get("/api/sessions", response_model=list[PomodoroSessionRead])
 def api_list_sessions(
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, Depends(get_current_user)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:read"))],
 ):
-    return list_recent_sessions(db, user.id, limit=50)
+    return list_recent_sessions(db, principal.user.id, limit=50)

@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
-from app.core.deps import get_current_user, get_current_user_optional
+from app.core.deps import ApiPrincipal, get_current_user, get_current_user_optional, require_scope
 from app.crud.tasks import create_task, delete_task, get_task, list_tasks, update_task, update_task_status
 from app.models.task import TaskPriority, TaskStatus
 from app.models.user import User
@@ -159,27 +159,27 @@ def move_task(
 @router.get("/api/tasks", response_model=list[TaskRead])
 def api_list_tasks(
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, Depends(get_current_user)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:read"))],
 ):
-    return list_tasks(db, user.id)
+    return list_tasks(db, principal.user.id)
 
 
 @router.post("/api/tasks", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
 def api_create_task(
     task_in: TaskCreate,
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, Depends(get_current_user)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:write"))],
 ):
-    return create_task(db, user.id, task_in)
+    return create_task(db, principal.user.id, task_in)
 
 
 @router.get("/api/tasks/{task_id}", response_model=TaskRead)
 def api_get_task(
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, Depends(get_current_user)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:read"))],
     task_id: int,
 ):
-    task = get_task(db, user.id, task_id)
+    task = get_task(db, principal.user.id, task_id)
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     return task
@@ -189,10 +189,10 @@ def api_get_task(
 def api_update_task(
     task_in: TaskUpdate,
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, Depends(get_current_user)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:write"))],
     task_id: int,
 ):
-    task = get_task(db, user.id, task_id)
+    task = get_task(db, principal.user.id, task_id)
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     return update_task(db, task, task_in)
@@ -201,10 +201,10 @@ def api_update_task(
 @router.delete("/api/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def api_delete_task(
     db: Annotated[Session, Depends(get_db)],
-    user: Annotated[User, Depends(get_current_user)],
+    principal: Annotated[ApiPrincipal, Depends(require_scope("tasks:write"))],
     task_id: int,
 ):
-    task = get_task(db, user.id, task_id)
+    task = get_task(db, principal.user.id, task_id)
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
     delete_task(db, task)

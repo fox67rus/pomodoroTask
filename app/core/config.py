@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     secret_key: str = "local-development-secret-key-do-not-use-in-production"
     access_token_expire_minutes: int = 60 * 24 * 7
     database_url: str = "sqlite:///./task_tracker.db"
+    demo_usernames: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
@@ -19,3 +20,8 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
+
+
+def is_demo_username(username: str) -> bool:
+    names = {name.strip().casefold() for name in settings.demo_usernames.split(",") if name.strip()}
+    return username.strip().casefold() in names
