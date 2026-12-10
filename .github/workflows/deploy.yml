@@ -3,6 +3,17 @@ name: 🚀 Deploy to Production (main)
 on:
   push:
     branches: [ main ]
+    paths:
+      - "app/**"
+      - "migrations/**"
+      - "main.py"
+      - "alembic.ini"
+      - "requirements.txt"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
 
 jobs:
   build:
@@ -17,7 +28,6 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
-        # Это и есть главное исправление!
 
       - name: Login to GHCR
         uses: docker/login-action@v3
@@ -77,12 +87,14 @@ jobs:
             echo "🔑 Логинимся в GHCR..."
             echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-            echo "📦 Тянем образы (web + db)..."
+            # Тянем только образ приложения. Postgres обновляем отдельно и осознанно, после бэкапа.
+            echo "📦 Тянем образ web..."
             export WEB_IMAGE
-            docker compose -f "$COMPOSE_FILE" pull web db
+            docker compose -f "$COMPOSE_FILE" pull web
 
-            # Без --no-deps: поднимется PostgreSQL (db), иначе хост `db` в БД не резолвится — см. lifespan/SQLAlchemy.
-            echo "♻️ Перезапускаем стек (web с зависимостью db)..."
+            # Без --no-deps: compose поднимет db, если она остановлена, иначе хост `db` не резолвится (см. lifespan/SQLAlchemy).
+            # Пересоздавать db не будет: её образ и конфиг не меняются.
+            echo "♻️ Перезапускаем web (db поднимется, если остановлена)..."
             docker compose -f "$COMPOSE_FILE" up -d web
 
             echo "✅ Деплой завершён! $(date)"
