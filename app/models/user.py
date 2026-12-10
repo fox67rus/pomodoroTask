@@ -20,3 +20,4 @@ class User(Base):
     pomodoro_sessions: Mapped[list["PomodoroSession"]] = relationship(
         back_populates="owner", cascade="all, delete-orphan"
     )
+    api_tokens: Mapped[list["ApiToken"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
