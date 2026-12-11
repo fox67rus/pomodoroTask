@@ -163,6 +163,9 @@ def test_move_with_and_without_position() -> None:
         assert omitted.json()["status"] == "todo"
         assert omitted.json()["position"] == 1
 
+        rejected = client.post(f"/api/tasks/{mover['id']}/move", json={"status": "done", "position": 0})
+        assert rejected.status_code == 422
+
 
 def test_patch_moves_to_end_only_when_column_changes() -> None:
     with TestClient(app) as client:
