@@ -92,6 +92,12 @@ jobs:
             export WEB_IMAGE
             docker compose -f "$COMPOSE_FILE" pull web
 
+            # Миграции до старта нового web: иначе код успеет писать данные до 0003.
+            # Первый выкат на БД без alembic_version: заранее вручную stamp 0001_initial
+            # (только после сверки схемы; никогда stamp head / 0002 / 0003).
+            echo "🗄 Применяем миграции Alembic..."
+            docker compose -f "$COMPOSE_FILE" run --rm web alembic upgrade head
+
             # Без --no-deps: compose поднимет db, если она остановлена, иначе хост `db` не резолвится (см. lifespan/SQLAlchemy).
             # Пересоздавать db не будет: её образ и конфиг не меняются.
             echo "♻️ Перезапускаем web (db поднимется, если остановлена)..."
