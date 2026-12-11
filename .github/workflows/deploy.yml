@@ -16,7 +16,11 @@ on:
   workflow_dispatch:
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   build:
+    needs: tests          # не собираем и не выкатываем с красными тестами
     runs-on: ubuntu-latest
     permissions:
       contents: read
