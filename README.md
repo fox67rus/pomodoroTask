@@ -1,5 +1,7 @@
 # Pomodoro Task Tracker
 
+[![Tests](https://github.com/fox67rus/pomodoroTask/actions/workflows/tests.yml/badge.svg)](https://github.com/fox67rus/pomodoroTask/actions/workflows/tests.yml)
+
 Личный трекер задач: Kanban-доска, Pomodoro-таймер и дашборд в одном месте.
 
 Главное — работа через AI-ассистента. Сервис подключается к нему по протоколу MCP, и с задачами можно разговаривать обычным языком:

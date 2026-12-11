@@ -1,5 +1,7 @@
 # Pomodoro Task Tracker
 
+[![Tests](https://github.com/fox67rus/pomodoroTask/actions/workflows/tests.yml/badge.svg)](https://github.com/fox67rus/pomodoroTask/actions/workflows/tests.yml)
+
 A personal task tracker: Kanban board, Pomodoro timer and dashboard in one place.
 
 The main feature is working through an AI assistant. The service connects to it over MCP (Model Context Protocol), so you can manage tasks in plain language:
