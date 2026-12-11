@@ -9,12 +9,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from app.core.config import settings
 from app.core.db import engine
 from app.core.timeutils import to_local
 from app.mcp_server.server import mcp_lifespan, mount_mcp
-from app.models import Base
 from app.routers import auth, dashboard, pomodoro, tasks
 
 logger = logging.getLogger(__name__)
@@ -28,13 +29,12 @@ def _local_datetime(value: datetime | None, fmt: str = "%d.%m.%Y %H:%M") -> str:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    from sqlalchemy.exc import OperationalError
-
     attempts = 30
     delay_sec = 1.0
     for attempt in range(1, attempts + 1):
         try:
-            Base.metadata.create_all(bind=engine)
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
             break
         except OperationalError as exc:
             if attempt == attempts:
