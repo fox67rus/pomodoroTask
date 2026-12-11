@@ -18,6 +18,7 @@ from app.crud.tasks import get_task
 from app.crud.users import get_user_by_username
 from app.mcp_server.auth import FAILED_AUTH_LIMIT_PER_MINUTE, reset_mcp_limits
 from app.models import Base
+from app.models.pomodoro import PomodoroType
 from app.schemas.pomodoro import PomodoroSessionCreate
 from main import app
 
@@ -173,6 +174,18 @@ async def _tools_round_trip(token: str, owner: int) -> None:
                 db,
                 owner,
                 PomodoroSessionCreate(task_id=task_id, duration_minutes=25, completed=True),
+            )
+            create_session(
+                db,
+                owner,
+                PomodoroSessionCreate(
+                    task_id=task_id, session_type=PomodoroType.SHORT_BREAK, duration_minutes=5, completed=True
+                ),
+            )
+            create_session(
+                db,
+                owner,
+                PomodoroSessionCreate(task_id=task_id, duration_minutes=10, completed=False),
             )
         finally:
             db.close()

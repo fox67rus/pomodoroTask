@@ -23,7 +23,7 @@ from app.crud.tasks import (
     update_task_status,
 )
 from app.mcp_server.auth import McpActor, current_actor
-from app.models.pomodoro import PomodoroSession
+from app.models.pomodoro import PomodoroSession, PomodoroType
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.schemas.tasks import TagCount, TaskCreate, TaskRead, TaskUpdate
 from app.utils.forms import normalize_tags
@@ -145,6 +145,8 @@ def _pomodoro_summary(db: Session, user_id: int, task_id: int) -> PomodoroSummar
             select(PomodoroSession).where(
                 PomodoroSession.user_id == user_id,
                 PomodoroSession.task_id == task_id,
+                PomodoroSession.session_type == PomodoroType.WORK,
+                PomodoroSession.completed.is_(True),
             )
         ).all()
     )
@@ -223,7 +225,7 @@ async def get_task_tool(
     task_id: int,
     include_pomodoro: bool = False,
 ) -> TaskDetail:
-    """Одна задача текущего пользователя. include_pomodoro добавляет число сессий и сумму минут. Чужая задача не возвращается."""
+    """Одна задача текущего пользователя. include_pomodoro добавляет число завершённых рабочих сессий и сумму их минут (перерывы не считаются). Чужая задача не возвращается."""
     user_id = _require(SCOPE_TASKS_READ).user_id
     return await anyio.to_thread.run_sync(lambda: _get_task(user_id, task_id, include_pomodoro))
 
