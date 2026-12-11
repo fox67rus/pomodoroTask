@@ -5,6 +5,8 @@ from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 
+import anyio
+
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.tokens import authenticate_bearer, hash_token
@@ -159,12 +161,7 @@ class McpAuthMiddleware:
             await _reject_auth(send, ip)
             return
 
-        db = SessionLocal()
-        try:
-            found = authenticate_bearer(db, token)
-            actor = None if found is None else McpActor(user_id=found[0].id, scopes=found[1])
-        finally:
-            db.close()
+        actor = await anyio.to_thread.run_sync(_load_actor, token)
         if actor is None:
             await _reject_auth(send, ip)
             return
@@ -179,6 +176,15 @@ class McpAuthMiddleware:
             await self.app(scope, receive, send)
         finally:
             _actor.reset(context_token)
+
+
+def _load_actor(token: str) -> McpActor | None:
+    db = SessionLocal()
+    try:
+        found = authenticate_bearer(db, token)
+        return None if found is None else McpActor(user_id=found[0].id, scopes=found[1])
+    finally:
+        db.close()
 
 
 async def _reject_auth(send: Send, ip: str) -> None:
