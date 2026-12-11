@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./task_tracker.db"
     app_timezone: str = "Europe/Moscow"
     demo_usernames: str = ""
+    mcp_enabled: bool = True
+    mcp_allowed_hosts: str = "todo.flowofai.ru,localhost,127.0.0.1"
+    mcp_rate_limit_per_minute: int = 60
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
