@@ -78,7 +78,7 @@ curl -s -X POST http://127.0.0.1:8000/api/tasks \
 - Заголовок: `Authorization: Bearer <PAT>`
 - Инструменты: `list_tasks`, `get_task`, `create_task`, `update_task`, `move_task`, `delete_task`, `list_tags`
 
-Проверка curl и MCP Inspector — в `docs/mcp-tz.md` (разделы 8.3–8.4). Отключить: `MCP_ENABLED=false`.
+Подробности, проверка через curl и MCP Inspector — в [docs/mcp.md](docs/mcp.md). Отключить: `MCP_ENABLED=false`.
 
 ## Тесты
 

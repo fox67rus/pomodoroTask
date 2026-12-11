@@ -158,4 +158,4 @@ docker compose exec web python -m app.cli tokens create \
 - `GET /api/tasks` → 401
 - `POST /mcp` без Bearer → 401 и `WWW-Authenticate: Bearer`
 
-Подключение ассистента: URL `https://todo.flowofai.ru/mcp`, Streamable HTTP, заголовок `Authorization: Bearer <PAT>`. Подробности — `docs/mcp-tz.md` и `README.md`.
+Подключение ассистента: URL `https://todo.flowofai.ru/mcp`, Streamable HTTP, заголовок `Authorization: Bearer <PAT>`. Подробности — `docs/mcp.md` и `README.md`.
