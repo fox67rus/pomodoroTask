@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 from app.core.config import settings
 from app.core.db import engine
 from app.core.timeutils import to_local
+from app.mcp_server.server import mcp_lifespan, mount_mcp
 from app.models import Base
 from app.routers import auth, dashboard, pomodoro, tasks
 
@@ -46,7 +47,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 exc,
             )
             await asyncio.sleep(delay_sec)
-    yield
+    if settings.mcp_enabled:
+        async with mcp_lifespan():
+            yield
+    else:
+        yield
 
 
 def create_app() -> FastAPI:
@@ -60,6 +65,8 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(tasks.router)
     app.include_router(pomodoro.router)
+    if settings.mcp_enabled:
+        mount_mcp(app)
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):

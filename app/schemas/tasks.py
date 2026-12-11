@@ -64,7 +64,7 @@ class TaskUpdate(BaseModel):
 
 class TaskMove(BaseModel):
     status: TaskStatus
-    position: int | None = None
+    position: int | None = Field(default=None, ge=1)
 
 
 class TaskRead(TaskBase):
