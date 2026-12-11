@@ -328,6 +328,14 @@ async def _auth_http(cookie: str, token: str) -> None:
         assert accepted.json()["result"]["serverInfo"]["name"] == "pomodoro-task"
 
 
+def test_mcp_route_does_not_capture_other_paths() -> None:
+    with TestClient(app) as client:
+        for path in ("/api/nonexistent", "/nonexistent"):
+            response = client.get(path)
+            assert response.status_code == 404
+            assert response.json() == {"detail": "Not Found"}
+
+
 def test_rate_limit_and_failed_auth(monkeypatch) -> None:
     monkeypatch.setattr(settings, "mcp_rate_limit_per_minute", 2)
     with TestClient(app) as client:

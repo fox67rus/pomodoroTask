@@ -44,9 +44,10 @@ mcp_proxy = McpProxy()
 
 
 def mount_mcp(app: FastAPI) -> None:
-    # The route stays /mcp inside this mount. Mounting the MCP app at "/mcp"
-    # makes Starlette redirect POST /mcp to /mcp/.
-    app.mount("/", mcp_proxy)
+    # A single route keeps the path /mcp inside the MCP app. app.mount("/mcp")
+    # would redirect POST /mcp to /mcp/, and app.mount("/") would take over
+    # every unknown path and answer 404 as plain text instead of JSON.
+    app.router.add_route("/mcp", mcp_proxy, include_in_schema=False)
 
 
 def _transport_security() -> TransportSecuritySettings:
